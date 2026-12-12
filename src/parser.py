@@ -50,10 +50,11 @@ class ConfigParser:
     def _strip_comments(self, to_strip: str) -> str:
         cleaned: list[str] = []
         for line in to_strip.splitlines():
-            line = line.strip()
-            if line.startswith("#"):
-                continue
-            cleaned.append(line)
+            line = line.split("#", 1)[0].strip()
+            # if line.startswith("#"):
+            #     continue
+            if line:
+                cleaned.append(line)
         return "\n".join(cleaned)
 
     def _get_value(
