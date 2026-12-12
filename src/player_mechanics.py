@@ -21,6 +21,7 @@ class Game():
         self.level = level
         self.max_time = max_time
         self.time = pg.time.get_ticks()
+        self.pause_start = 0
         self.level_win = False
         self.level_lost = False
         self.cheat_time = False
@@ -53,8 +54,10 @@ class Game():
             self.time = pg.time.get_ticks()
         elif self.start is True and self.pause is False:
             self.pause = True
+            self.pause_start = pg.time.get_ticks()
         elif self.start is True and self.pause is True:
             self.pause = False
+            self.time += pg.time.get_ticks() - self.pause_start
         time.sleep(0.2)
 
     def give_signal(self) -> None:
@@ -120,15 +123,19 @@ class Game():
             self.pacman_lives = 3
             self.live_list = self.rameining_lives()
         elif mode == "time":
-            self.cheat_time = True
+            self.cheat_time = not self.cheat_time
+            if not self.cheat_time:
+                self.time = pg.time.get_ticks()
         elif mode == "return":
             self.cheat = False
+            self.cheat_time = False
+            self.time = pg.time.get_ticks()
 
     def display_time(self) -> None:
-        time = pg.time.get_ticks()
+        now = self.pause_start if self.pause else pg.time.get_ticks()
         if not self.cheat_time:
-            if time < self.time + self.max_time * 1000:
-                remaining_time = self.time + self.max_time * 1000 - time
+            if now < self.time + self.max_time * 1000:
+                remaining_time = self.time + self.max_time * 1000 - now
                 x = 700 * (remaining_time / (self.max_time * 1000))
                 pg.draw.line(self.screen, ("green"),
                              (50, 775), (50 + x, 775), 25)
